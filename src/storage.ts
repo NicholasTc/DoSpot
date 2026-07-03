@@ -59,18 +59,6 @@ export async function updateTask(
   return place;
 }
 
-export async function addTaskToPlace(placeId: string, task: Task): Promise<Place | undefined> {
-  const places = await getPlaces();
-  const placeIndex = places.findIndex((place) => place.id === placeId);
-  if (placeIndex < 0) {
-    return undefined;
-  }
-
-  places[placeIndex].tasks.push(task);
-  await savePlaces(places);
-  return places[placeIndex];
-}
-
 export async function seedMockDataIfNeeded(): Promise<Place[]> {
   const seeded = await AsyncStorage.getItem(SEEDED_KEY);
   const existing = await getPlaces();

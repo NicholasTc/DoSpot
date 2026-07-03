@@ -1,3 +1,4 @@
+import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
@@ -23,6 +24,7 @@ const TRIGGER_OPTIONS: { label: string; value: TriggerType }[] = [
 ];
 
 export default function AddReminderScreen() {
+  const router = useRouter();
   const { upsertPlaceWithTask } = usePlaces();
   const [taskTitle, setTaskTitle] = useState('');
   const [placeQuery, setPlaceQuery] = useState('');
@@ -64,7 +66,18 @@ export default function AddReminderScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <>
+      <Stack.Screen
+        options={{
+          title: 'Add Reminder',
+          headerLeft: () => (
+            <Pressable onPress={() => router.back()} style={styles.closeButton}>
+              <Text style={styles.closeText}>✕</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.field}>
           <Text style={styles.label}>Task</Text>
           <TextInput
@@ -137,6 +150,7 @@ export default function AddReminderScreen() {
           <Text style={styles.saveButtonText}>{saving ? 'Saving...' : 'Save Reminder'}</Text>
         </Pressable>
       </ScrollView>
+    </>
   );
 }
 
@@ -201,5 +215,14 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
     fontSize: 16,
+  },
+  closeButton: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  closeText: {
+    fontSize: 18,
+    color: colors.textSecondary,
+    fontWeight: '400',
   },
 });

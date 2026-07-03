@@ -34,25 +34,34 @@ TaskManager.defineTask(GEOFENCE_TASK, async ({ data, error }) => {
 });
 
 export async function registerGeofences(places: Place[]): Promise<void> {
-  const hasStarted = await Location.hasStartedGeofencingAsync(GEOFENCE_TASK);
-  if (hasStarted) {
-    await Location.stopGeofencingAsync(GEOFENCE_TASK);
+  try {
+    const background = await Location.getBackgroundPermissionsAsync();
+    if (background.status !== Location.PermissionStatus.GRANTED) {
+      return;
+    }
+
+    const hasStarted = await Location.hasStartedGeofencingAsync(GEOFENCE_TASK);
+    if (hasStarted) {
+      await Location.stopGeofencingAsync(GEOFENCE_TASK);
+    }
+
+    if (places.length === 0) {
+      return;
+    }
+
+    const regions: Location.LocationRegion[] = places.map((place) => ({
+      identifier: place.id,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      radius: place.radius,
+      notifyOnEnter: place.tasks.some((task) => task.triggerOnEnter && !task.completed),
+      notifyOnExit: place.tasks.some((task) => task.triggerOnExit && !task.completed),
+    }));
+
+    await Location.startGeofencingAsync(GEOFENCE_TASK, regions);
+  } catch (error) {
+    console.warn('Geofencing not available:', (error as Error).message);
   }
-
-  if (places.length === 0) {
-    return;
-  }
-
-  const regions: Location.LocationRegion[] = places.map((place) => ({
-    identifier: place.id,
-    latitude: place.latitude,
-    longitude: place.longitude,
-    radius: place.radius,
-    notifyOnEnter: place.tasks.some((task) => task.triggerOnEnter && !task.completed),
-    notifyOnExit: place.tasks.some((task) => task.triggerOnExit && !task.completed),
-  }));
-
-  await Location.startGeofencingAsync(GEOFENCE_TASK, regions);
 }
 
 export async function ensureGeofencePermissions(): Promise<boolean> {

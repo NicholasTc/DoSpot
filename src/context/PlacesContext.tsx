@@ -10,7 +10,6 @@ import React, {
 import { registerGeofences } from '../services/geofencing';
 import { requestNotificationPermission } from '../services/notifications';
 import {
-  addTaskToPlace,
   createId,
   deletePlace,
   getPlaces,
@@ -56,19 +55,23 @@ export function PlacesProvider({ children }: { children: React.ReactNode }) {
   const refreshPlaces = useCallback(async () => {
     const nextPlaces = await getPlaces();
     setPlaces(nextPlaces);
-    await registerGeofences(nextPlaces);
+    await registerGeofences(nextPlaces).catch((e) =>
+      console.warn('registerGeofences failed:', e),
+    );
   }, []);
 
   useEffect(() => {
     let mounted = true;
 
     async function bootstrap() {
-      await requestNotificationPermission();
+      await requestNotificationPermission().catch(() => {});
       const seeded = await seedMockDataIfNeeded();
       if (mounted) {
         setPlaces(seeded);
         setLoading(false);
-        await registerGeofences(seeded);
+        await registerGeofences(seeded).catch((e) =>
+          console.warn('registerGeofences failed on bootstrap:', e),
+        );
       }
     }
 

@@ -37,21 +37,14 @@ export function MapHomeScreen() {
     let mounted = true;
 
     async function loadLocation() {
-      const coords = await getCurrentCoordinates();
-      if (!mounted) {
-        return;
-      }
-
-      if (coords) {
+      try {
+        const coords = await getCurrentCoordinates();
+        if (!mounted || !coords) {
+          return;
+        }
         setUserLocation(coords);
-        mapRef.current?.animateToRegion(
-          {
-            ...coords,
-            latitudeDelta: 0.02,
-            longitudeDelta: 0.02,
-          },
-          600,
-        );
+      } catch {
+        // Location permission denied or unavailable — map still shows place pins
       }
     }
 
@@ -101,24 +94,19 @@ export function MapHomeScreen() {
     setNearbyPlace(null);
   }, [userLocation, places, wasNearbyPlaceId]);
 
+  // Always start centered on saved places so pins are visible regardless of
+  // simulator location (which defaults to San Francisco).
   const initialRegion = useMemo(() => {
-    if (userLocation) {
-      return {
-        ...userLocation,
-        latitudeDelta: 0.02,
-        longitudeDelta: 0.02,
-      };
-    }
     if (places[0]) {
       return {
         latitude: places[0].latitude,
         longitude: places[0].longitude,
-        latitudeDelta: 0.03,
-        longitudeDelta: 0.03,
+        latitudeDelta: 0.05,
+        longitudeDelta: 0.05,
       };
     }
     return DEFAULT_REGION;
-  }, [places, userLocation]);
+  }, [places]);
 
   if (loading) {
     return (
